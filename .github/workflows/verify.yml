@@ -1,0 +1,42 @@
+name: Verificar IGFLOW
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: igflow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.13.1
+      - run: npm install --global pnpm@10.33.2
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - name: Comprobar Docker Compose
+        run: |
+          set -eu
+          umask 077
+          export IGFLOW_UID="$(id -u)" IGFLOW_GID="$(id -g)"
+          mkdir private
+          printf '{}\n' > private/firebase.json
+          printf 'META_APP_SECRET=%s\nMETA_VERIFY_TOKEN=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 24)" > private/server.env
+          printf '%s\n' 'IGFLOW_ACCOUNTS=[{"igAccountId":"ci-test","accessToken":"ci-test"}]' >> private/server.env
+          docker compose config --quiet
+          trap 'docker compose down' EXIT
+          docker compose up --build --detach --wait --wait-timeout 120
+          node --env-file=private/server.env scripts/check-webhook.mjs
+          docker compose restart igflow
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS http://127.0.0.1:3737/health; then break; fi
+            sleep 1
+          done
+          node --env-file=private/server.env scripts/check-webhook.mjs

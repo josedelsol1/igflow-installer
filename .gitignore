@@ -1,0 +1,6 @@
+.env
+.env.*
+private/
+*.zip
+SHA256SUMS
+.DS_Store

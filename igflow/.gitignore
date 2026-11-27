@@ -1,0 +1,14 @@
+node_modules
+dist
+out
+functions/lib
+.DS_Store
+.eslintcache
+*.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# typescript
+*.tsbuildinfo

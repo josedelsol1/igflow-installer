@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Todo el acceso pasa por el admin SDK (Electron/headless/Function), que saltea estas reglas.
+// Se niega todo acceso directo de cliente.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

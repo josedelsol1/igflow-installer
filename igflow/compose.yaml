@@ -1,0 +1,25 @@
+services:
+  igflow:
+    build: .
+    init: true
+    restart: unless-stopped
+    user: "${IGFLOW_UID:-1000}:${IGFLOW_GID:-1000}"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3737"
+      GOOGLE_APPLICATION_CREDENTIALS: /run/igflow/firebase.json
+    volumes:
+      - ./private/server.env:/run/igflow/config.env:ro
+      - ./private/firebase.json:/run/igflow/firebase.json:ro
+    ports:
+      - "127.0.0.1:${IGFLOW_HTTP_PORT:-3737}:3737"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3737/health').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"
