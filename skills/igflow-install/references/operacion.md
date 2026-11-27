@@ -15,7 +15,7 @@
 
 ## Pausar y reanudar
 
-Para una sola conversación, abre **Bandeja** y pásala a atención humana. Para pausar un flujo, desactívalo en **Flujos**. Para un cierre total, detén el receptor desde **Configuración**, con `docker compose stop igflow` o con `sudo systemctl stop igflow`. Meta puede reintentar eventos después de una caída. Antes de reactivar, revisa el estado de la suscripción y usa una cuenta de prueba para comprobar el resultado.
+Para pausar respuestas a DMs de una conversación, abre **Bandeja** y pásala a atención humana. Las respuestas privadas a comentarios se controlan desde **Reglas**. Para pausarlas, desactiva la regla correspondiente. Para pausar un flujo, desactívalo en **Flujos**. Para un cierre total, detén el receptor desde **Configuración**, con `docker compose stop igflow` o con `sudo systemctl stop igflow`. Meta puede reintentar eventos después de una caída. Antes de reactivar, revisa el estado de la suscripción y usa una cuenta de prueba para comprobar el resultado.
 
 Para reanudar usa **Iniciar servidor**, `docker compose start igflow` o `sudo systemctl start igflow`, según la instalación. Comprueba salud y realiza un DM nuevo tras confirmar que la cuenta puede recibirlo.
 
